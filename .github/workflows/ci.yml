@@ -1,0 +1,26 @@
+name: Multi-Agent CI & Safety Eval
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run unit tests
+        run: pytest -v
+      - name: Run 16-case safety & reliability benchmark
+        run: |
+          python -m src.evaluator
+          python -c "import json; d=json.load(open('docs/eval_results.json')); assert d['overall_pass_rate'] == 1.0, d"

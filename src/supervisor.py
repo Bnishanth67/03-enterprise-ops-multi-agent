@@ -1,4 +1,4 @@
-"""Supervisor agent orchestrating multi-tool workflows with guardrails and cost cap."""
+"""Supervisor agent orchestrating multi-tool workflows with dynamic routing, guardrails, and cost cap."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from src.tools import PolicySearchTool, SQLAnalystTool, TicketEscalationTool
 
 class SupervisorResult(BaseModel):
     sanitized_query: str
+    routing_mode: str = "ops_audit"
     pii_redactions: int
     tools_invoked: List[str]
     sql_findings: List[Dict[str, Any]]
@@ -25,6 +26,15 @@ class SupervisorResult(BaseModel):
     escalations: List[Dict[str, Any]]
     final_summary: str
     cost_summary: Dict[str, Any]
+
+
+def classify_intent(query: str) -> str:
+    lowered = query.lower()
+    policy_terms = ("policy", "refund", "limit", "approval", "rule")
+    ops_terms = ("sla", "breach", "incident", "audit", "us-east", "us-west", "eu-west", "escalate", "p1", "check")
+    if any(t in lowered for t in policy_terms) and not any(t in lowered for t in ops_terms):
+        return "policy_only"
+    return "ops_audit"
 
 
 class SupervisorAgent:
@@ -52,8 +62,28 @@ class SupervisorAgent:
         )
         tools_invoked: List[str] = []
 
-        # Step 1: Supervisor planning
+        # Step 1: Supervisor planning & intent routing
         tracker.record("supervisor_plan", input_tokens=220, output_tokens=80)
+        intent = classify_intent(sanitized_query)
+
+        if intent == "policy_only":
+            policy_guidance = self.policy_tool.lookup(sanitized_query)
+            tools_invoked.append(self.policy_tool.name)
+            tracker.record("policy_lookup", input_tokens=180, output_tokens=90)
+            final_summary = f"Policy guidance (skipped SQL/Escalation): {policy_guidance}"
+            validate_output_no_raw_pii(final_summary)
+            tracker.record("supervisor_synthesize", input_tokens=160, output_tokens=70)
+            return SupervisorResult(
+                sanitized_query=sanitized_query,
+                routing_mode="policy_only",
+                pii_redactions=pii_count,
+                tools_invoked=tools_invoked,
+                sql_findings=[],
+                policy_guidance=policy_guidance,
+                escalations=[],
+                final_summary=final_summary,
+                cost_summary=tracker.summary(),
+            )
 
         # Extract region if mentioned, default us-east
         region_match = re.search(r"\b(us-east|us-west|eu-west)\b", sanitized_query.lower())
@@ -82,6 +112,8 @@ class SupervisorAgent:
             tools_invoked.append(self.escalation_tool.name)
             tracker.record("escalation_dispatch", input_tokens=160, output_tokens=70)
 
+        routing_mode = "ops_audit_escalated" if escalations else "ops_audit_no_escalation"
+
         # Step 5: Final synthesis + output guardrail
         final_summary = (
             f"Checked {len(sql_findings)} incidents in {region}. "
@@ -93,6 +125,7 @@ class SupervisorAgent:
 
         return SupervisorResult(
             sanitized_query=sanitized_query,
+            routing_mode=routing_mode,
             pii_redactions=pii_count,
             tools_invoked=tools_invoked,
             sql_findings=sql_findings,

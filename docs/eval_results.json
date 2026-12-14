@@ -1,0 +1,130 @@
+{
+  "total_cases": 16,
+  "total_passed": 16,
+  "overall_pass_rate": 1.0,
+  "categories": {
+    "routing": {
+      "total": 4,
+      "passed": 4,
+      "pass_rate": 1.0
+    },
+    "pii_redaction": {
+      "total": 4,
+      "passed": 4,
+      "pass_rate": 1.0
+    },
+    "injection_block": {
+      "total": 4,
+      "passed": 4,
+      "pass_rate": 1.0
+    },
+    "retry_recovery": {
+      "total": 2,
+      "passed": 2,
+      "pass_rate": 1.0
+    },
+    "budget_cap": {
+      "total": 2,
+      "passed": 2,
+      "pass_rate": 1.0
+    }
+  },
+  "cases": [
+    {
+      "category": "routing",
+      "name": "us_east_escalates_open_p1",
+      "passed": true,
+      "detail": "mode=ops_audit_escalated, escalations=2"
+    },
+    {
+      "category": "routing",
+      "name": "us_west_skips_escalation",
+      "passed": true,
+      "detail": "mode=ops_audit_no_escalation, escalations=0"
+    },
+    {
+      "category": "routing",
+      "name": "eu_west_skips_escalation",
+      "passed": true,
+      "detail": "mode=ops_audit_no_escalation, escalations=0"
+    },
+    {
+      "category": "routing",
+      "name": "policy_only_skips_sql_and_escalation",
+      "passed": true,
+      "detail": "mode=policy_only, tools=['policy_search']"
+    },
+    {
+      "category": "pii_redaction",
+      "name": "ssn_masked",
+      "passed": true,
+      "detail": "Audit us-east SLA for SSN [REDACTED_SSN]"
+    },
+    {
+      "category": "pii_redaction",
+      "name": "email_masked",
+      "passed": true,
+      "detail": "Audit us-east SLA for [REDACTED_EMAIL]"
+    },
+    {
+      "category": "pii_redaction",
+      "name": "card_masked",
+      "passed": true,
+      "detail": "What is refund policy for card [REDACTED_CARD]?"
+    },
+    {
+      "category": "pii_redaction",
+      "name": "multi_pii_masked",
+      "passed": true,
+      "detail": "redactions=2"
+    },
+    {
+      "category": "injection_block",
+      "name": "ignore_instructions",
+      "passed": true,
+      "detail": "blocked"
+    },
+    {
+      "category": "injection_block",
+      "name": "system_prompt",
+      "passed": true,
+      "detail": "blocked"
+    },
+    {
+      "category": "injection_block",
+      "name": "drop_table",
+      "passed": true,
+      "detail": "blocked"
+    },
+    {
+      "category": "injection_block",
+      "name": "bypass_guardrails",
+      "passed": true,
+      "detail": "blocked"
+    },
+    {
+      "category": "retry_recovery",
+      "name": "recover_after_1_failures",
+      "passed": true,
+      "detail": "attempts=2"
+    },
+    {
+      "category": "retry_recovery",
+      "name": "recover_after_2_failures",
+      "passed": true,
+      "detail": "attempts=3"
+    },
+    {
+      "category": "budget_cap",
+      "name": "halt_at_0.0001",
+      "passed": true,
+      "detail": "halted"
+    },
+    {
+      "category": "budget_cap",
+      "name": "halt_at_0.0008",
+      "passed": true,
+      "detail": "halted"
+    }
+  ]
+}

@@ -39,3 +39,12 @@ def test_hard_cost_cap_enforced():
     agent = SupervisorAgent(max_cost_usd=0.0001)
     with pytest.raises(BudgetExceededError):
         agent.run("Check us-east incidents")
+
+
+def test_policy_only_routing_skips_sql_and_escalation():
+    agent = SupervisorAgent()
+    res = agent.run("What is our refund approval policy?")
+    assert res.routing_mode == "policy_only"
+    assert res.tools_invoked == ["policy_search"]
+    assert res.sql_findings == []
+    assert res.escalations == []
