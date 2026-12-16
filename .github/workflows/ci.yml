@@ -1,4 +1,4 @@
-name: Multi-Agent CI & Safety Eval
+name: Rule-Based Workflow Router CI & Safety Eval
 
 on:
   push:

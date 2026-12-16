@@ -1,4 +1,4 @@
-"""Tests for multi-agent routing, retries, guardrails, and cost caps."""
+"""Tests for rule-based workflow routing, retries, guardrails, and simulated cost caps."""
 
 import pytest
 

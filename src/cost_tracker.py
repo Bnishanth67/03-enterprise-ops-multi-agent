@@ -1,4 +1,4 @@
-"""Hard per-run token and USD cost cap enforcement for multi-agent execution."""
+"""Simulated per-run token and USD cost cap enforcement for workflow routing."""
 
 from __future__ import annotations
 
